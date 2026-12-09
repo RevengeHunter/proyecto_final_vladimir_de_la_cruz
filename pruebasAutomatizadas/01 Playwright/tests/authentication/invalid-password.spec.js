@@ -1,16 +1,9 @@
-import { test, expect } from "@playwright/test";
-import { LoginPage } from "../../pages/LoginPage";
+import { test, expect } from "../fixtures";
 
-test.describe("Login Tests", () => {
-  let loginPage;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
-    await loginPage.goto();
-  });
-
-  test("contraseña inválida", async () => {
-    await loginPage.login(process.env.LOGIN_USERNAME, "incorrectPassword");
+test.describe("Validar Contraseña en Inicio de Sesion Normal", () => {
+  test("contraseña inválida", async ({ loginPage, credentials }) => {
+    await loginPage.login(credentials.username, "incorrectPassword");
     await expect(loginPage.passwordError).toBeVisible();
+    await expect(loginPage.page).toHaveURL(/login/);
   });
 });

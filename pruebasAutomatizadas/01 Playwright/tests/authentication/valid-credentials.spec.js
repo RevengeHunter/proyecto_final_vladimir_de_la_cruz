@@ -1,19 +1,8 @@
-import { test, expect } from "@playwright/test";
-import { LoginPage } from "../../pages/LoginPage";
+import { test, expect } from "../fixtures";
 
 test.describe("Login Tests", () => {
-  let loginPage;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
-    await loginPage.goto();
-  });
-
-  test("inicio de sesion", async () => {
-    await loginPage.login(
-      process.env.LOGIN_USERNAME,
-      process.env.LOGIN_PASSWORD,
-    );
+  test("inicio de sesion", async ({ loginPage, credentials }) => {
+    await loginPage.login(credentials.username, credentials.password);
     await expect(loginPage.page).toHaveURL(/secure/);
     await expect(loginPage.secureAreaHeading).toBeVisible();
   });
