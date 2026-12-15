@@ -7,6 +7,10 @@ on:
 jobs:
   verificar:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pruebasAutomatizadas/01 Playwright
+
     steps:
       - name: Descargar el código
         uses: actions/checkout@v6
