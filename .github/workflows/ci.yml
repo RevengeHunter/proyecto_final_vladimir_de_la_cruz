@@ -1,0 +1,23 @@
+name: CI - Verificación inicial
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v6
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Listar las pruebas
+        run: npx playwright test --list
