@@ -1,0 +1,4426 @@
+{
+  "info": {
+    "_postman_id": "efdd300d-dd0c-4e10-9506-7ef9358d202b",
+    "name": "Proyecto_API_Test_Automation_TV",
+    "description": "REST API for the Test Automation Demo site. Useful for practising API test automation with Playwright or Selenium. Click **Authorize** and enter your email + password to authenticate.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "3999920"
+  },
+  "item": [
+    {
+      "name": "Flujos por Api",
+      "item": [
+        {
+          "name": "Authentication",
+          "item": [
+            {
+              "name": "POST auth/login - login exitoso - 200",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET auth/status - sesión autenticada - 200",
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{password}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{username}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Guestbook",
+          "item": [
+            {
+              "name": "GET guestbook - listar entradas - 200",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST guestbook - crear entrada - 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Guarda el id de la entrada creada para el flujo (PUT y DELETE)",
+                      "if (res && pm.response.body && pm.response.body.entry) { pm.variables.set(\"entryId\", pm.response.body.entry.id); }"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"qa.flujo@test.com\",\n  \"message\": \"Caso de uso de creacion.\",\n  \"name\": \"QA Flujo\",\n  \"phone\": \"3001234567\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST guestbook/bulk - crear lote - 201",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entries\": [\n    {\n      \"email\": \"lote1@test.com\",\n      \"message\": \"Entrada de lote 1\",\n      \"name\": \"QA Lote 1\"\n    },\n    {\n      \"email\": \"lote2@test.com\",\n      \"message\": \"Entrada de lote 2\",\n      \"name\": \"QA Lote 2\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/bulk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "bulk"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT guestbook/{id} - cambiar visibilidad - 200",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Usa su propio basic auth (admin): limpia cualquier sesion de usuario heredada.",
+                      "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_visible\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "{{entryId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE guestbook/{id} - eliminar entrada - 200",
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "{{entryId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Usuarios",
+          "item": [
+            {
+              "name": "GET users - listar usuarios - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Toma un id de usuario real (el ultimo de la lista) para detalle y actualizar",
+                      "if (res && pm.response.body && Array.isArray(pm.response.body.users) && pm.response.body.users.length) {",
+                      "  pm.variables.set(\"userId\", pm.response.body.users[pm.response.body.users.length - 1].id);",
+                      "}"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET users/{id} - detalle de usuario - 200",
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT user/{id} - actualizar usuario - 200",
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"QA Flujo Demo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Validation",
+          "item": [
+            {
+              "name": "POST validate-email - email válido - 200",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"qa.flujo@test.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/validate-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "validate-email"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "Autenticación",
+          "item": [
+            {
+              "name": "GET auth-status",
+              "item": [
+                {
+                  "name": "GET auth/status - sesión admin autenticada - 200",
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "status"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET auth/status - sesión user autenticada - 200",
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "user123",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "user@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "status"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET auth/status - sesión demo autenticada - 200",
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "demo123",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "demo@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "status"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET auth/status - sin autenticación - 401",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Caso negativo: no debe heredar una sesion previa. Limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "status"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET auth/status - password incorrecto - 401",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Caso negativo: no debe heredar una sesion previa. Limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_0ib7}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "status"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET auth/status - usuario inexistente - 401",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Caso negativo: no debe heredar una sesion previa. Limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_0051}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "noexiste@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/status",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "status"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            },
+            {
+              "name": "POST auth-login",
+              "item": [
+                {
+                  "name": "POST auth/login - login admin exitoso - 200",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"admin@testautomationtv.com\",\n  \"password\": \"admin123\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST auth/login - login user exitoso - 200",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"user@testautomationtv.com\",\n  \"password\": \"user123\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST auth/login - login demo exitoso - 200",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"demo@testautomationtv.com\",\n  \"password\": \"demo123\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST auth/login - sin email - 400",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"password\": \"admin123\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST auth/login - sin password - 400",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"admin@testautomationtv.com\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST auth/login - body vacío - 400",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST auth/login - password incorrecto - 401",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"admin@testautomationtv.com\",\n  \"password\": \"claveIncorrecta\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST auth/login - email inexistente - 401",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"noexiste@testautomationtv.com\",\n  \"password\": \"cualquiera123\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/auth/login",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "auth",
+                        "login"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        },
+        {
+          "name": "Guestbook",
+          "item": [
+            {
+              "name": "1 GET guestbook (listar)",
+              "item": [
+                {
+                  "name": "GET guestbook - listar entradas - 200",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            },
+            {
+              "name": "2 POST guestbook (crear)",
+              "item": [
+                {
+                  "name": "POST guestbook - crear entrada valida - 201",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "// Guarda el id de la entrada creada para usarlo en PUT y DELETE",
+                          "if (res && pm.response.body && pm.response.body.entry) { pm.variables.set(\"entryId\", pm.response.body.entry.id); }"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"qa@test.com\",\n  \"message\": \"Mensaje de prueba automatizada.\",\n  \"name\": \"QA Tester\",\n  \"phone\": \"3001234567\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST guestbook - sin name - 400",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"qa@test.com\",\n  \"message\": \"Mensaje de prueba.\",\n  \"phone\": \"3001234567\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST guestbook - name muy corto - 400",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"qa@test.com\",\n  \"message\": \"Mensaje de prueba.\",\n  \"name\": \"A\",\n  \"phone\": \"3001234567\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST guestbook - phone muy corto - 400",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"email\": \"qa@test.com\",\n  \"message\": \"Mensaje de prueba.\",\n  \"name\": \"QA Tester\",\n  \"phone\": \"123\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            },
+            {
+              "name": "3 POST guestbook-bulk (crear lote)",
+              "item": [
+                {
+                  "name": "POST guestbook/bulk - lote valido - 201",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "// Guarda el id de una entrada del lote (entrada estable para los negativos de auth)",
+                          "if (res && pm.response.body && Array.isArray(pm.response.body.entries) && pm.response.body.entries[0]) { pm.variables.set(\"authEntryId\", pm.response.body.entries[0].id); }"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"entries\": [\n    {\n      \"email\": \"uno@test.com\",\n      \"message\": \"Mensaje uno\",\n      \"name\": \"QA Uno\",\n      \"phone\": \"3001234567\"\n    },\n    {\n      \"email\": \"dos@test.com\",\n      \"message\": \"Mensaje dos\",\n      \"name\": \"QA Dos\"\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/bulk",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "bulk"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST guestbook/bulk - lote vacio - 400",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"entries\": []\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/bulk",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "bulk"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "POST guestbook/bulk - mas de 3 entradas - 400",
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "POST",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"entries\": [\n    {\n      \"email\": \"e1@test.com\",\n      \"message\": \"m1\",\n      \"name\": \"E1\"\n    },\n    {\n      \"email\": \"e2@test.com\",\n      \"message\": \"m2\",\n      \"name\": \"E2\"\n    },\n    {\n      \"email\": \"e3@test.com\",\n      \"message\": \"m3\",\n      \"name\": \"E3\"\n    },\n    {\n      \"email\": \"e4@test.com\",\n      \"message\": \"m4\",\n      \"name\": \"E4\"\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/bulk",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "bulk"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            },
+            {
+              "name": "4 PUT guestbook-id (visibilidad)",
+              "item": [
+                {
+                  "name": "PUT guestbook/{id} - admin cambia visibilidad - 200",
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"is_visible\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "{{entryId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PUT guestbook/{id} - sin autenticacion - 401",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// No debe heredar una sesion previa: limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"is_visible\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/{{authEntryId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "{{authEntryId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PUT guestbook/{id} - rol no admin (user) - 403",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// No debe heredar una sesion previa: limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "user123",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "user@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"is_visible\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/{{authEntryId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "{{authEntryId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PUT guestbook/{id} - id inexistente - 404",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Usa solo su propio basic auth (admin): limpia cualquier sesion heredada.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"is_visible\": false\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/999999",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "999999"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            },
+            {
+              "name": "5 DELETE guestbook-id (eliminar)",
+              "item": [
+                {
+                  "name": "DELETE guestbook/{id} - admin elimina - 200",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Usa solo su propio basic auth (admin): limpia cualquier sesion heredada.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "{{entryId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "DELETE guestbook/{id} - sin autenticacion - 401",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// No debe heredar una sesion previa: limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/{{authEntryId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "{{authEntryId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "DELETE guestbook/{id} - rol no admin (user) - 403",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// No debe heredar una sesion previa: limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "user123",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "user@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/{{authEntryId}}",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "{{authEntryId}}"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "DELETE guestbook/{id} - id inexistente - 404",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Usa solo su propio basic auth (admin): limpia cualquier sesion heredada.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/guestbook/999999",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "guestbook",
+                        "999999"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        },
+        {
+          "name": "Usuarios",
+          "item": [
+            {
+              "name": "GET users (listar todos)",
+              "item": [
+                {
+                  "name": "GET users - listado con admin - 200",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Usa solo su propio basic auth: limpia cualquier sesion heredada.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/users",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET users - sin autenticación - 401",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Caso negativo: no debe heredar una sesion previa. Limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/users",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET users - rol no admin (user) - 403",
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "user123",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "user@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/users",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "users"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            },
+            {
+              "name": "GET users-id (detalle)",
+              "item": [
+                {
+                  "name": "GET users/{id} - detalle con admin - 200",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Usa solo su propio basic auth: limpia cualquier sesion heredada.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/users/574",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "users",
+                        "574"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET users/{id} - sin autenticación - 401",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Caso negativo: no debe heredar una sesion previa. Limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/users/574",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "users",
+                        "574"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET users/{id} - rol no admin (user) - 403",
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "user123",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "user@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/users/574",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "users",
+                        "574"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "GET users/{id} - id inexistente - 404",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Usa solo su propio basic auth: limpia cualquier sesion heredada.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/users/999999",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "users",
+                        "999999"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            },
+            {
+              "name": "PUT user-id (actualizar)",
+              "item": [
+                {
+                  "name": "PUT user/{id} - admin actualiza nombre - 200",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Usa solo su propio basic auth: limpia cualquier sesion heredada.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"QA Demo Test\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/user/576",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "user",
+                        "576"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PUT user/{id} - sin autenticación - 401",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Caso negativo: no debe heredar una sesion previa. Limpia el cookie jar.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "noauth"
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"QA Demo Test\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/user/576",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "user",
+                        "576"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PUT user/{id} - usuario modifica a otro - 403",
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "user123",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "user@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Intento no permitido\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/user/574",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "user",
+                        "574"
+                      ]
+                    }
+                  },
+                  "response": []
+                },
+                {
+                  "name": "PUT user/{id} - id inexistente (admin) - 404",
+                  "event": [
+                    {
+                      "listen": "prerequest",
+                      "script": {
+                        "exec": [
+                          "// Usa solo su propio basic auth: limpia cualquier sesion heredada.",
+                          "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                        ],
+                        "packages": {},
+                        "requests": {},
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "basic",
+                      "basic": [
+                        {
+                          "key": "password",
+                          "value": "{{auth_password_1dkw}}",
+                          "type": "string"
+                        },
+                        {
+                          "key": "username",
+                          "value": "admin@testautomationtv.com",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "method": "PUT",
+                    "header": [],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"QA Demo Test\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/user/999999",
+                      "host": [
+                        "{{baseUrl}}"
+                      ],
+                      "path": [
+                        "api",
+                        "user",
+                        "999999"
+                      ]
+                    }
+                  },
+                  "response": []
+                }
+              ],
+              "auth": {
+                "type": "noauth"
+              }
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flujo_Encadenado",
+      "item": [
+        {
+          "name": "01 POST validate-email - validar email - 200",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Arranque limpio del flujo: elimina cualquier sesion previa del cookie jar.",
+                  "try { const jar = pm.cookies.jar(); jar.clear(function () {}); } catch (e) {}"
+                ],
+                "packages": {},
+                "requests": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa.flujo@test.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/validate-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "validate-email"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 POST auth/login - login admin - 200",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 GET auth/status - sesión admin activa - 200",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{adminUsername}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 POST guestbook - crear entrada - 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Guarda el id de la entrada creada para los pasos siguientes del flujo",
+                  "if (res && pm.response.body && pm.response.body.entry) { pm.variables.set(\"entryId\", pm.response.body.entry.id); }"
+                ],
+                "packages": {},
+                "requests": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"qa.flujo@test.com\",\n  \"message\": \"Entrada del flujo encadenado.\",\n  \"name\": \"QA Flujo Encadenado\",\n  \"phone\": \"3001234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 GET guestbook - entrada visible - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Tests",
+                  "pm.test(\"la entrada creada aparece en el listado\", function () {",
+                  "  const id = String(pm.variables.get(\"entryId\"));",
+                  "  const found = (pm.response.body.entries || []).some(function (e) { return String(e.id) === id; });",
+                  "  pm.expect(found).to.equal(true);",
+                  "});"
+                ],
+                "packages": {},
+                "requests": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 PUT guestbook/{id} - ocultar entrada - 200",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{adminUsername}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_visible\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook",
+                "{{entryId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 GET guestbook - entrada oculta - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Tests",
+                  "pm.test(\"la entrada oculta NO aparece en el listado\", function () {",
+                  "  const id = String(pm.variables.get(\"entryId\"));",
+                  "  const found = (pm.response.body.entries || []).some(function (e) { return String(e.id) === id; });",
+                  "  pm.expect(found).to.equal(false);",
+                  "});"
+                ],
+                "packages": {},
+                "requests": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 PUT guestbook/{id} - mostrar entrada - 200",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{adminUsername}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_visible\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook",
+                "{{entryId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 GET guestbook - entrada visible de nuevo - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Tests",
+                  "pm.test(\"la entrada vuelve a aparecer en el listado\", function () {",
+                  "  const id = String(pm.variables.get(\"entryId\"));",
+                  "  const found = (pm.response.body.entries || []).some(function (e) { return String(e.id) === id; });",
+                  "  pm.expect(found).to.equal(true);",
+                  "});"
+                ],
+                "packages": {},
+                "requests": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 DELETE guestbook/{id} - eliminar entrada - 200",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "string"
+                },
+                {
+                  "key": "username",
+                  "value": "{{adminUsername}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook",
+                "{{entryId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 GET guestbook - entrada eliminada - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Tests",
+                  "pm.test(\"la entrada eliminada NO aparece en el listado\", function () {",
+                  "  const id = String(pm.variables.get(\"entryId\"));",
+                  "  const found = (pm.response.body.entries || []).some(function (e) { return String(e.id) === id; });",
+                  "  pm.expect(found).to.equal(false);",
+                  "});"
+                ],
+                "packages": {},
+                "requests": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Esquemas",
+      "item": [
+        {
+          "name": "Authentication",
+          "item": [
+            {
+              "name": "GET auth/status - esquema status - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"authenticated\", \"user\"],",
+                      "  \"properties\": {",
+                      "    \"authenticated\": { \"type\": \"boolean\" },",
+                      "    \"user\": {",
+                      "      \"type\": \"object\",",
+                      "      \"required\": [\"id\", \"email\", \"name\", \"role\"],",
+                      "      \"properties\": {",
+                      "        \"id\": { \"type\": \"integer\" },",
+                      "        \"email\": { \"type\": \"string\" },",
+                      "        \"name\": { \"type\": \"string\" },",
+                      "        \"role\": { \"type\": \"string\" }",
+                      "      }",
+                      "    }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST auth/login - esquema login - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"message\", \"user\"],",
+                      "  \"properties\": {",
+                      "    \"message\": { \"type\": \"string\" },",
+                      "    \"user\": {",
+                      "      \"type\": \"object\",",
+                      "      \"required\": [\"id\", \"email\", \"name\", \"role\"],",
+                      "      \"properties\": {",
+                      "        \"id\": { \"type\": \"integer\" },",
+                      "        \"email\": { \"type\": \"string\" },",
+                      "        \"name\": { \"type\": \"string\" },",
+                      "        \"role\": { \"type\": \"string\" }",
+                      "      }",
+                      "    }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        },
+        {
+          "name": "Guestbook",
+          "item": [
+            {
+              "name": "GET guestbook - esquema listado - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"total\", \"entries\"],",
+                      "  \"properties\": {",
+                      "    \"total\": { \"type\": \"integer\" },",
+                      "    \"entries\": {",
+                      "      \"type\": \"array\",",
+                      "      \"items\": {",
+                      "        \"type\": \"object\",",
+                      "        \"required\": [\"id\", \"name\", \"email\", \"message\", \"created_at\", \"word_count\"],",
+                      "        \"properties\": {",
+                      "          \"id\": { \"type\": \"integer\" },",
+                      "          \"name\": { \"type\": \"string\" },",
+                      "          \"email\": { \"type\": \"string\" },",
+                      "          \"message\": { \"type\": \"string\" },",
+                      "          \"phone\": { \"type\": [\"string\", \"null\"] },",
+                      "          \"created_at\": { \"type\": \"string\" },",
+                      "          \"word_count\": { \"type\": \"integer\" }",
+                      "        }",
+                      "      }",
+                      "    }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST guestbook - esquema entrada - 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "// Captura el id de la entrada para los esquemas de PUT y DELETE.",
+                      "if (pm.response.body && pm.response.body.entry) {",
+                      "  pm.variables.set(\"entryId\", pm.response.body.entry.id);",
+                      "}",
+                      "",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"message\", \"entry\"],",
+                      "  \"properties\": {",
+                      "    \"message\": { \"type\": \"string\" },",
+                      "    \"entry\": {",
+                      "      \"type\": \"object\",",
+                      "      \"required\": [\"id\", \"name\", \"email\", \"message\", \"word_count\", \"created_at\"],",
+                      "      \"properties\": {",
+                      "        \"id\": { \"type\": \"integer\" },",
+                      "        \"name\": { \"type\": \"string\" },",
+                      "        \"email\": { \"type\": \"string\" },",
+                      "        \"message\": { \"type\": \"string\" },",
+                      "        \"phone\": { \"type\": [\"string\", \"null\"] },",
+                      "        \"word_count\": { \"type\": \"integer\" },",
+                      "        \"created_at\": { \"type\": \"string\" },",
+                      "        \"created_at_formatted\": { \"type\": \"string\" }",
+                      "      }",
+                      "    }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"qa.esquema@test.com\",\n  \"message\": \"Entrada para validar esquema.\",\n  \"name\": \"QA Esquema\",\n  \"phone\": \"3001234567\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST guestbook/bulk - esquema lote - 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"message\", \"entries\"],",
+                      "  \"properties\": {",
+                      "    \"message\": { \"type\": \"string\" },",
+                      "    \"entries\": {",
+                      "      \"type\": \"array\",",
+                      "      \"minItems\": 1,",
+                      "      \"items\": {",
+                      "        \"type\": \"object\",",
+                      "        \"required\": [\"id\", \"name\", \"email\", \"message\"],",
+                      "        \"properties\": {",
+                      "          \"id\": { \"type\": \"integer\" },",
+                      "          \"name\": { \"type\": \"string\" },",
+                      "          \"email\": { \"type\": \"string\" },",
+                      "          \"message\": { \"type\": \"string\" }",
+                      "        }",
+                      "      }",
+                      "    }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entries\": [\n    {\n      \"email\": \"esq1@test.com\",\n      \"message\": \"Lote esquema 1\",\n      \"name\": \"QA Esq 1\"\n    },\n    {\n      \"email\": \"esq2@test.com\",\n      \"message\": \"Lote esquema 2\",\n      \"name\": \"QA Esq 2\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/bulk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "bulk"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT guestbook/{id} - esquema actualizacion - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"message\"],",
+                      "  \"properties\": {",
+                      "    \"message\": { \"type\": \"string\" }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_visible\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "{{entryId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE guestbook/{id} - esquema eliminacion - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"message\"],",
+                      "  \"properties\": {",
+                      "    \"message\": { \"type\": \"string\" }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "{{entryId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        },
+        {
+          "name": "Usuarios",
+          "item": [
+            {
+              "name": "GET users - esquema listado - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "// Captura un id real de usuario para los esquemas de detalle y actualizar.",
+                      "if (pm.response.body && pm.response.body.users && pm.response.body.users.length) {",
+                      "  pm.variables.set(\"userId\", pm.response.body.users[pm.response.body.users.length - 1].id);",
+                      "}",
+                      "",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"total\", \"users\"],",
+                      "  \"properties\": {",
+                      "    \"total\": { \"type\": \"integer\" },",
+                      "    \"users\": {",
+                      "      \"type\": \"array\",",
+                      "      \"minItems\": 1,",
+                      "      \"items\": {",
+                      "        \"type\": \"object\",",
+                      "        \"required\": [\"id\", \"email\", \"name\", \"role\", \"active\", \"created_at\"],",
+                      "        \"properties\": {",
+                      "          \"id\": { \"type\": \"integer\" },",
+                      "          \"email\": { \"type\": \"string\" },",
+                      "          \"name\": { \"type\": \"string\" },",
+                      "          \"role\": { \"type\": \"string\" },",
+                      "          \"active\": { \"type\": \"boolean\" },",
+                      "          \"created_at\": { \"type\": \"string\" },",
+                      "          \"last_login\": { \"type\": [\"string\", \"null\"] }",
+                      "        }",
+                      "      }",
+                      "    }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET users/{id} - esquema detalle - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"id\", \"email\", \"name\", \"role\", \"active\", \"created_at\"],",
+                      "  \"properties\": {",
+                      "    \"id\": { \"type\": \"integer\" },",
+                      "    \"email\": { \"type\": \"string\" },",
+                      "    \"name\": { \"type\": \"string\" },",
+                      "    \"role\": { \"type\": \"string\" },",
+                      "    \"active\": { \"type\": \"boolean\" },",
+                      "    \"created_at\": { \"type\": \"string\" },",
+                      "    \"last_login\": { \"type\": [\"string\", \"null\"] }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT user/{id} - esquema actualizacion - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"message\"],",
+                      "  \"properties\": {",
+                      "    \"message\": { \"type\": \"string\" }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"QA Esquema User\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        },
+        {
+          "name": "Validation",
+          "item": [
+            {
+              "name": "POST validate-email - esquema validacion - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Tests",
+                      "const esquema = {",
+                      "  \"type\": \"object\",",
+                      "  \"required\": [\"valid\", \"message\"],",
+                      "  \"properties\": {",
+                      "    \"valid\": { \"type\": \"boolean\" },",
+                      "    \"message\": { \"type\": \"string\" }",
+                      "  }",
+                      "};",
+                      "pm.test(\"Cumple el esquema\", function () {",
+                      "  pm.response.to.have.jsonSchema(esquema);",
+                      "});"
+                    ],
+                    "packages": {},
+                    "requests": {},
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"qa.esquema@test.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/validate-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "validate-email"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mocks",
+      "item": [
+        {
+          "name": "AuthenticationMock",
+          "item": [
+            {
+              "name": "POST auth/login - mock - 200",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@testautomationtv.com\",\n  \"password\": \"***\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/auth/login",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET auth/status - mock - 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/auth/status",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "GuestbookMock",
+          "item": [
+            {
+              "name": "GET guestbook - mock - 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/guestbook",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST guestbook - mock - 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"QA Esquema\",\n  \"email\": \"qa.esquema@test.com\",\n  \"message\": \"Entrada de prueba\",\n  \"phone\": \"3001234567\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/guestbook",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST guestbook/bulk - mock - 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entries\": [\n    { \"name\": \"QA Esq 1\", \"email\": \"esq1@test.com\", \"message\": \"Lote 1\" },\n    { \"name\": \"QA Esq 2\", \"email\": \"esq2@test.com\", \"message\": \"Lote 2\" }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/guestbook/bulk",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "bulk"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT guestbook/:id - mock - 200",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_visible\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/guestbook/:id",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE guestbook/:id - mock - 200",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/guestbook/:id",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "UsuariosMock",
+          "item": [
+            {
+              "name": "GET users - mock - 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/users",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET users/:id - mock - 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/users/:id",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT user/:id - mock - 200",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"QA Esquema User\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/user/:id",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "ValidationMock",
+          "item": [
+            {
+              "name": "POST validate-email - mock - 200",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"qa.esquema@test.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlMock}}/api/validate-email",
+                  "host": [
+                    "{{baseUrlMock}}"
+                  ],
+                  "path": [
+                    "api",
+                    "validate-email"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "APIS_Reporte",
+      "item": [
+        {
+          "name": "Authentication_Reporte",
+          "item": [
+            {
+              "name": "POST auth/login - reporte - 200",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Inicia un reporte nuevo: vacia la libreta antes de la primera peticion",
+                      "pm.environment.set('reporteAPIs', '');"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Anota una linea en el reporte (variable reporteAPIs del entorno)",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "// prueba() hace lo mismo que pm.test, pero anota PASO o FALLO en el reporte",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('La respuesta trae usuario con id', () => pm.expect(j && j.user && j.user.id).to.be.a('number'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET auth/status - reporte - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('authenticated es booleano', () => pm.expect(j && j.authenticated).to.be.a('boolean'));",
+                      "prueba('El usuario trae id', () => pm.expect(j && j.user && j.user.id).to.be.a('number'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "status"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Guestbook_Reporte",
+          "item": [
+            {
+              "name": "GET guestbook - reporte - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('total es numero', () => pm.expect(j && j.total).to.be.a('number'));",
+                      "prueba('entries es arreglo', () => pm.expect(j && j.entries).to.be.an('array'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST guestbook - reporte - 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "// Guarda el id de la entrada para PUT y DELETE",
+                      "if (j && j.entry) { pm.environment.set('entryId', String(j.entry.id)); }",
+                      "prueba('Codigo esperado 201', () => pm.response.to.have.status(201));",
+                      "prueba('La entrada trae id', () => pm.expect(j && j.entry && j.entry.id).to.be.a('number'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"QA Reporte\",\n  \"email\": \"qa.reporte@test.com\",\n  \"message\": \"Entrada para el reporte\",\n  \"phone\": \"3001234567\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST guestbook/bulk - reporte - 201",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 201', () => pm.response.to.have.status(201));",
+                      "prueba('entries es arreglo', () => pm.expect(j && j.entries).to.be.an('array'));",
+                      "prueba('El lote tiene al menos una entrada', () => pm.expect(j && j.entries && j.entries.length).to.be.above(0));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entries\": [\n    { \"name\": \"QA Rep 1\", \"email\": \"rep1@test.com\", \"message\": \"Lote reporte 1\" },\n    { \"name\": \"QA Rep 2\", \"email\": \"rep2@test.com\", \"message\": \"Lote reporte 2\" }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/bulk",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "bulk"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT guestbook/:id - reporte - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('La respuesta trae mensaje', () => pm.expect(j && j.message).to.be.a('string'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_visible\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "{{entryId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE guestbook/:id - reporte - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('La respuesta trae mensaje', () => pm.expect(j && j.message).to.be.a('string'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/guestbook/{{entryId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "guestbook",
+                    "{{entryId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Usuarios_Reporte",
+          "item": [
+            {
+              "name": "GET users - reporte - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "// Guarda un id de usuario para detalle y actualizar",
+                      "if (j && j.users && j.users.length) { pm.environment.set('userId', String(j.users[j.users.length - 1].id)); }",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('users es arreglo', () => pm.expect(j && j.users).to.be.an('array'));",
+                      "prueba('Hay al menos un usuario', () => pm.expect(j && j.users && j.users.length).to.be.above(0));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET users/:id - reporte - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('El usuario trae id', () => pm.expect(j && j.id).to.be.a('number'));",
+                      "prueba('El usuario trae email', () => pm.expect(j && j.email).to.be.a('string'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT user/:id - reporte - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('La respuesta trae mensaje', () => pm.expect(j && j.message).to.be.a('string'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{adminUsername}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{adminPassword}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"QA Reporte User\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/user/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "user",
+                    "{{userId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Validation_Reporte",
+          "item": [
+            {
+              "name": "POST validate-email - reporte - 200",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const registrar = (estado, texto) => pm.environment.set('reporteAPIs',",
+                      "  (pm.environment.get('reporteAPIs') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => {",
+                      "  try { fn(); registrar('PASO', nombre); }",
+                      "  catch (e) { registrar('FALLO', nombre + ' -> ' + e.message); throw e; }",
+                      "});",
+                      "let j = null; try { j = pm.response.json(); } catch (e) {}",
+                      "",
+                      "prueba('Codigo esperado 200', () => pm.response.to.have.status(200));",
+                      "prueba('valid es booleano', () => pm.expect(j && j.valid).to.be.a('boolean'));",
+                      "prueba('La respuesta trae mensaje', () => pm.expect(j && j.message).to.be.a('string'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"qa.reporte@test.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/validate-email",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "validate-email"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "MOSTRAR REPORTE - enviar a mano (pestana Visualize)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Muestra el reporte en la pestana Visualize, donde puedes seleccionar y copiar el texto",
+                  "const reporte = pm.environment.get('reporteAPIs') || '(el reporte esta vacio: corre primero el Runner de APIS_Reporte)';",
+                  "pm.visualizer.set('<pre style=\"white-space: pre-wrap\">{{texto}}</pre>', { texto: reporte });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/guestbook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "guestbook"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "adminUsername",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "entryId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "authEntryId",
+      "value": ""
+    },
+    {
+      "key": "auth_password_1dkw",
+      "secret": true
+    },
+    {
+      "key": "auth_password_0ib7",
+      "secret": true
+    },
+    {
+      "key": "auth_password_0051",
+      "secret": true
+    }
+  ]
+}
